@@ -2,35 +2,73 @@
 
 import { motion } from "framer-motion";
 import { GraduationCap, Award, BookOpen } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
-const education = [
-    {
-        school: "FEMA (Fundação Educacional do Município de Assis)",
-        course: "Bacharelado em Ciência da Computação",
-        period: "2026 - Presente",
-        desc: "Aprofundamento em arquitetura de software, algoritmos complexos e gestão de projetos tecnológicos.",
-        icon: GraduationCap,
-        status: "LOADING..."
+const educationData = {
+    pt: {
+        sectionTag: "VERSÃO DO KERNEL / FORMAÇÃO",
+        items: [
+            {
+                school: "FEMA (Fundação Educacional do Município de Assis)",
+                course: "Bacharelado em Ciência da Computação",
+                period: "2026 - Presente",
+                desc: "Aprofundamento em arquitetura de software, algoritmos complexos, banco de dados e projetos extensionistas de tecnologia.",
+                icon: GraduationCap,
+                status: "LOADING...",
+            },
+            {
+                school: "Escola SENAI \"José Polizotto\" (1.200h | Média 97,1/100)",
+                course: "Técnico em Desenvolvimento de Sistemas",
+                period: "2024 - 2025",
+                desc: "Formação intensiva prática com foco em Back-End, Front-End, Dispositivos Móveis, Testes de Software, SQL, Sistemas Operacionais e Arquitetura de Redes com IoT.",
+                icon: Award,
+                status: "COMPLETED",
+            },
+            {
+                school: "SESI",
+                course: "Ensino Fundamental e Médio",
+                period: "2013 - 2025",
+                desc: "Base acadêmica sólida com foco em robótica educacional e resolução de problemas lógicos.",
+                icon: BookOpen,
+                status: "COMPLETED",
+            },
+        ],
     },
-    {
-        school: "SENAI",
-        course: "Técnico em Análise e Desenvolvimento de Sistemas",
-        period: "2024 - 2025",
-        desc: "Formação intensiva prática. Foco em lógica de programação, banco de dados SQL, C# e infraestrutura de redes.",
-        icon: Award,
-        status: "COMPLETED"
+    en: {
+        sectionTag: "KERNEL VERSION / EDUCATION",
+        items: [
+            {
+                school: "FEMA (Fundação Educacional do Município de Assis)",
+                course: "B.S. in Computer Science",
+                period: "2026 - Present",
+                desc: "Deep dive into software architecture, algorithms, data structures, relational databases, and applied computing projects.",
+                icon: GraduationCap,
+                status: "LOADING...",
+            },
+            {
+                school: "Escola SENAI \"José Polizotto\" (1,200h | GPA 97.1/100)",
+                course: "Technical Degree in Systems Development",
+                period: "2024 - 2025",
+                desc: "Hands-on technical program focused on Back-End, Front-End, Mobile Development, Software Testing, SQL Databases, Operating Systems, and IoT Network Architecture.",
+                icon: Award,
+                status: "COMPLETED",
+            },
+            {
+                school: "SESI",
+                course: "Primary & High School",
+                period: "2013 - 2025",
+                desc: "Strong academic foundation focused on educational robotics and logical problem-solving.",
+                icon: BookOpen,
+                status: "COMPLETED",
+            },
+        ],
     },
-    {
-        school: "SESI",
-        course: "Ensino Fundamental e Médio",
-        period: "2013 - 2025",
-        desc: "Base acadêmica sólida com foco em robótica educacional e resolução de problemas lógicos.",
-        icon: BookOpen,
-        status: "COMPLETED"
-    },
-];
+};
 
 export default function Education() {
+    const { lang } = useLanguage();
+    const t = educationData[lang];
+
     return (
         <section className="py-24 bg-void relative">
             <div className="max-w-7xl mx-auto px-6">
@@ -38,12 +76,12 @@ export default function Education() {
                 {/* Título */}
                 <div className="flex items-center gap-4 mb-12">
                     <div className="h-[1px] w-12 bg-neon" />
-                    <h2 className="text-neon font-mono tracking-widest text-sm">KERNEL VERSION / EDUCATION</h2>
+                    <h2 className="text-neon font-mono tracking-widest text-sm">{t.sectionTag}</h2>
                 </div>
 
                 {/* Timeline Visual */}
                 <div className="relative border-l border-white/10 ml-3 md:ml-6 space-y-12">
-                    {education.map((item, index) => (
+                    {t.items.map((item, index) => (
                         <motion.div
                             key={index}
                             initial={{ opacity: 0, x: -20 }}
