@@ -2,81 +2,153 @@
 
 import { motion } from "framer-motion";
 import { Database, Layout, Server, Cpu } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
-const specs = [
-    {
-        category: "INTERFACE / FRONT-END",
-        icon: Layout,
-        items: [
-            "React.js / Next.js", 
-            "Tailwind CSS", 
-            "HTML5 & CSS3 Semântico", 
-            "JavaScript (ES6+)",
-            "Aplicações Mobile", // Novo: Grade 4º Sem
-            "Interfaces Industriais (IHM)" // Novo: Grade 3º Sem
+const specsData = {
+    pt: {
+        sectionTag: "ESPECIFICAÇÕES DO SISTEMA",
+        headingPrimary: "Arsenal",
+        headingAccent: "Técnico",
+        specs: [
+            {
+                category: "INTERFACE / FRONT-END",
+                icon: Layout,
+                items: [
+                    "React.js / Next.js",
+                    "TypeScript & JavaScript (ES6+)",
+                    "Tailwind CSS",
+                    "HTML5 & CSS3 Semântico",
+                    "Aplicações Mobile",
+                    "Interfaces Industriais (IHM)",
+                ],
+                status: "OPTIMIZED",
+            },
+            {
+                category: "SYSTEM LOGIC / BACK-END",
+                icon: Server,
+                items: [
+                    "Node.js / Express.js",
+                    "Java & C / C++",
+                    "Python (Firmware & Automação)",
+                    "POO, SOLID & Lógica de Programação",
+                    "Testes de Software & QA",
+                    "Engenharia de Software",
+                ],
+                status: "STABLE",
+            },
+            {
+                category: "DATABASE / INFRA",
+                icon: Database,
+                items: [
+                    "SQL / MySQL",
+                    "Git, GitHub & Vercel",
+                    "Linux & Windows (Suporte N1/N2)",
+                    "APIs RESTful",
+                    "Redes (TCP/IP, Wi-Fi, Cabeamento)",
+                    "Cibersegurança & LGPD",
+                    "Gestão de Projetos",
+                ],
+                status: "RUNNING",
+            },
+            {
+                category: "HARDWARE / IOT LAB",
+                icon: Cpu,
+                items: [
+                    "RP2040 / ESP32 / Arduino (C++ & Python)",
+                    "PCB Design (KiCad) & CAD 3D (Fusion 360)",
+                    "Automação Residencial",
+                    "Eletrônica & Soldagem",
+                    "Protocolos (MQTT / Serial / I2C)",
+                    "Integração com IIoT",
+                    "KMK Firmware",
+                ],
+                status: "ACTIVE",
+            },
         ],
-        status: "OPTIMIZED",
     },
-    {
-        category: "SYSTEM LOGIC / BACK-END",
-        icon: Server,
-        items: [
-            "C# / .NET (Core)", 
-            "Node.js", 
-            "Python (AI Integration)", 
-            "Lógica de Programação",
-            "Engenharia de Software", // Novo: Grade 2º Sem
-            "Inteligência Artificial & Big Data" // Novo: Grade 2º Sem
+    en: {
+        sectionTag: "SYSTEM SPECIFICATIONS",
+        headingPrimary: "Technical",
+        headingAccent: "Arsenal",
+        specs: [
+            {
+                category: "INTERFACE / FRONT-END",
+                icon: Layout,
+                items: [
+                    "React.js / Next.js",
+                    "TypeScript & JavaScript (ES6+)",
+                    "Tailwind CSS",
+                    "Semantic HTML5 & CSS3",
+                    "Mobile Applications",
+                    "Industrial Interfaces (HMI)",
+                ],
+                status: "OPTIMIZED",
+            },
+            {
+                category: "SYSTEM LOGIC / BACK-END",
+                icon: Server,
+                items: [
+                    "Node.js / Express.js",
+                    "Java & C / C++",
+                    "Python (Firmware & Automation)",
+                    "OOP, SOLID & Algorithms",
+                    "Software Testing & QA",
+                    "Software Engineering",
+                ],
+                status: "STABLE",
+            },
+            {
+                category: "DATABASE / INFRA",
+                icon: Database,
+                items: [
+                    "SQL / MySQL",
+                    "Git, GitHub & Vercel",
+                    "Linux & Windows (L1/L2 Support)",
+                    "RESTful APIs",
+                    "Networking (TCP/IP, Wi-Fi, Cabling)",
+                    "Cybersecurity & LGPD",
+                    "Project Management",
+                ],
+                status: "RUNNING",
+            },
+            {
+                category: "HARDWARE / IOT LAB",
+                icon: Cpu,
+                items: [
+                    "RP2040 / ESP32 / Arduino (C++ & Python)",
+                    "PCB Design (KiCad) & 3D CAD (Fusion 360)",
+                    "Home Automation",
+                    "Electronics & Soldering",
+                    "Protocols (MQTT / Serial / I2C)",
+                    "IIoT Integration",
+                    "KMK Firmware",
+                ],
+                status: "ACTIVE",
+            },
         ],
-        status: "STABLE",
     },
-    {
-        category: "DATABASE / INFRA",
-        icon: Database,
-        items: [
-            "SQL Server / MySQL", 
-            "Git & Version Control", 
-            "Linux Environment", 
-            "API RESTful",
-            "Computação em Nuvem", // Novo: Grade 3º Sem
-            "Cibersegurança & Pentest", // Novo: Grade 4º Sem
-            "Gestão de Projetos" // Novo: Grade 4º Sem
-        ],
-        status: "RUNNING",
-    },
-    {
-        category: "HARDWARE / IOT LAB",
-        icon: Cpu,
-        items: [
-            "ESP32 / Arduino (C++)", 
-            "Automação Residencial", 
-            "Eletrônica & Soldagem", 
-            "Protocolos (MQTT/Serial)",
-            "Integração com IIoT", // Novo: Grade 3º Sem
-            "Automação Industrial", // Novo: Grade 1º Sem
-            "Realidade Aumentada (Unity)" // Novo: Grade Técnica
-        ],
-        status: "ACTIVE",
-    },
-];
+};
 
 export default function TechSpecs() {
+    const { lang } = useLanguage();
+    const t = specsData[lang];
+
     return (
         <section id="specs" className="py-24 relative bg-void">
             {/* Título da Seção */}
             <div className="max-w-7xl mx-auto px-6 mb-16">
                 <div className="flex items-center gap-4 mb-4">
                     <div className="h-[1px] w-12 bg-neon" />
-                    <h2 className="text-neon font-mono tracking-widest text-sm">SYSTEM SPECIFICATIONS</h2>
+                    <h2 className="text-neon font-mono tracking-widest text-sm">{t.sectionTag}</h2>
                 </div>
                 <h3 className="text-4xl md:text-5xl font-bold italic uppercase text-white">
-                    Technical <span className="text-gray-600">Arsenal</span>
+                    {t.headingPrimary} <span className="text-gray-600">{t.headingAccent}</span>
                 </h3>
             </div>
 
             {/* Grid de Cards */}
             <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-                {specs.map((spec, index) => (
+                {t.specs.map((spec, index) => (
                     <motion.div
                         key={index}
                         initial={{ opacity: 0, x: -20 }}
