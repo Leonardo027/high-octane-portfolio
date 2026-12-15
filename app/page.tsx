@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, Cpu } from "lucide-react";
-import Navbar from "@/components/Navbar";
+import { useLanguage } from "@/context/LanguageContext";
 
 // Importando componentes
 import TechSpecs from "@/components/TechSpecs";
@@ -13,11 +13,29 @@ import About from "@/components/About";
 import Terminal from "@/components/Terminal";
 import MatrixRain from "@/components/MatrixRain";
 
+const heroCopy = {
+  pt: {
+    badge: "OPEN TO WORK",
+    role: "Desenvolvedor Full-Stack & Maker.",
+    tagline: "Criando pontes entre software complexo e hardware físico.",
+    ctaProjects: "INICIAR PROJETOS",
+    ctaSpecs: "SPECS TÉCNICAS",
+  },
+  en: {
+    badge: "OPEN TO WORK",
+    role: "Full-Stack Developer & Hardware Maker.",
+    tagline: "Building bridges between complex software and physical hardware.",
+    ctaProjects: "INITIALIZE PROJECTS",
+    ctaSpecs: "HARDWARE SPECS",
+  },
+};
+
 export default function Home() {
+  const { lang } = useLanguage();
+  const t = heroCopy[lang];
+
   return (
     <main className="min-h-screen flex flex-col relative overflow-hidden bg-[#0b0b0b] text-white selection:bg-neon selection:text-black font-sans">
-
-      <Navbar />
 
       {/* --- HERO SECTION (Capa) --- */}
       <div className="min-h-screen flex flex-col items-center justify-center relative pt-20">
@@ -35,7 +53,7 @@ export default function Home() {
             className="inline-flex items-center gap-2 px-3 py-1 border border-white/20 rounded-full bg-white/5 backdrop-blur-sm"
           >
             <span className="w-2 h-2 rounded-full bg-neon animate-pulse" />
-            <span className="text-xs font-mono text-gray-300 tracking-widest">OPEN TO WORK</span>
+            <span className="text-xs font-mono text-gray-300 tracking-widest">{t.badge}</span>
           </motion.div>
 
           {/* TÍTULO */}
@@ -58,8 +76,8 @@ export default function Home() {
             transition={{ delay: 0.5 }}
             className="text-xl md:text-2xl text-gray-400 font-mono max-w-2xl mx-auto leading-relaxed"
           >
-            Desenvolvedor Full-Stack & Maker. <br />
-            Criando pontes entre software complexo e hardware físico.
+            {t.role} <br />
+            {t.tagline}
           </motion.p>
 
           {/* BOTÕES FUNCIONAIS */}
@@ -74,7 +92,7 @@ export default function Home() {
               href="#logs"
               className="group relative px-8 py-4 bg-neon text-black font-bold uppercase tracking-widest overflow-hidden cursor-pointer w-full md:w-auto flex justify-center items-center gap-2 hover:bg-neon/90 transition-colors"
             >
-              INITIALIZE PROJECTS <ArrowRight size={20} />
+              {t.ctaProjects} <ArrowRight size={20} />
             </a>
 
             {/* Botão 2: Leva para #specs (Habilidades) */}
@@ -82,7 +100,7 @@ export default function Home() {
               href="#specs"
               className="px-8 py-4 border border-white/20 text-white font-mono uppercase tracking-widest hover:bg-white/10 transition-colors flex items-center justify-center gap-2 cursor-pointer w-full md:w-auto"
             >
-              <Cpu size={18} /> HARDWARE SPECS
+              <Cpu size={18} /> {t.ctaSpecs}
             </a>
           </motion.div>
 
