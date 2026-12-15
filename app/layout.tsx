@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Chakra_Petch, JetBrains_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
+import { LanguageProvider } from "@/context/LanguageContext";
 import "./globals.css";
 
 
@@ -18,8 +19,8 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LEONARDO | High-Octane Dev",
-  description: "Computer Science & Hardware Automation Portifolio",
+  title: "LEONARDO CANTELLE | High-Octane Dev",
+  description: "Computer Science, Full-Stack Development & Hardware Automation Portfolio",
 };
 
 export default function RootLayout({
@@ -30,8 +31,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${chakra.variable} ${mono.variable} antialiased bg-void text-white selection:bg-neon selection:text-black`}>
-        <Navbar />
-        {children}
+        <LanguageProvider>
+          <Navbar />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );
