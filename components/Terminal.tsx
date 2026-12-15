@@ -2,46 +2,149 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import {
-  Terminal as TerminalIcon,
-  Maximize2,
-  Minimize2,
-  X,
-} from "lucide-react";
+import { Terminal as TerminalIcon } from "lucide-react";
+import { useLanguage, type Language } from "@/context/LanguageContext";
 
-// --- 1. DEFINIÇÃO DO SISTEMA DE ARQUIVOS (MOCK HD) ---
-const FILE_SYSTEM: any = {
-  root: {
-    home: {
-      visitor: {
-        "welcome.txt":
-          "Bem-vindo ao LC_TERMINAL v1.0. Use 'help' para ver os comandos.",
-        "about.md":
-          "Sou Leonardo Cantelle. Desenvolvedor Full-Stack e entusiasta de Hardware.",
-        projects: {
-          "jarvis_log.txt":
-            "LOG #001: Reconhecimento de voz ativado. Integração com ESP32 pendente.",
-          "portfolio_v1.backup": "Backup do código antigo em HTML puro.",
-        },
-        skills: {
-          "backend.txt": "C# (.NET), Node.js, Python, SQL Server.",
-          "frontend.txt": "React, Next.js, Tailwind CSS.",
-          "hardware.txt": "Arduino (C++), ESP32, MQTT, Soldagem Eletrônica.",
-        },
-        secrets: {
-          "password_hint.txt":
-            "A senha do sudo é o nome da melhor escola técnica...",
+type FSNode = string | { [key: string]: FSNode };
+
+// --- 1. DEFINIÇÃO DO SISTEMA DE ARQUIVOS (BILÍNGUE PT / EN) ---
+const FILE_SYSTEM_BY_LANG: Record<Language, { [key: string]: FSNode }> = {
+  pt: {
+    root: {
+      home: {
+        visitor: {
+          "welcome.txt":
+            "Bem-vindo ao LC_TERMINAL v1.0. Use 'help' para ver os comandos (ou 'lang en' para inglês).",
+          "about.md":
+            "Sou Leonardo Borges Cantelle. Estudante de Ciência da Computação (FEMA), Técnico em Desenvolvimento de Sistemas (SENAI - 1.200h) e Estagiário de TI na UNESP.",
+          projects: {
+            "jarvis_log.txt":
+              "LOG #001: Reconhecimento de voz ativado. Integração com ESP32-S3 e automação residencial.",
+            "hackpad_4x4.txt":
+              "Macropad mecânico 4x4 customizado (Seeed XIAO RP2040, KiCad PCB, Fusion 360, KMK Python): https://github.com/Leonardo027/Hackpad_Hack_Club",
+            "portfolio_v1.backup": "Backup do código antigo em HTML puro.",
+          },
+          skills: {
+            "backend.txt": "Node.js, Express.js, Java, Python, C/C++, SQL/MySQL, APIs REST.",
+            "frontend.txt": "React.js, Next.js, TypeScript, JavaScript (ES6+), Tailwind CSS, HTML5/CSS3.",
+            "hardware.txt": "RP2040, ESP32, Arduino (C++), KiCad, Fusion 360, KMK Firmware, Soldagem.",
+          },
+          secrets: {
+            "password_hint.txt":
+              "A senha do sudo é o nome da melhor escola técnica...",
+          },
         },
       },
+      etc: {
+        "config.json": "{ theme: 'neon', version: '1.1.0', locale: 'pt-BR', status: 'stable' }",
+        hosts: "127.0.0.1 localhost",
+      },
+      bin: {
+        sudo: "Binary file",
+        npm: "Binary file",
+        lang: "Binary file",
+      },
     },
-    etc: {
-      "config.json": "{ theme: 'neon', version: '1.0.2', status: 'stable' }",
-      hosts: "127.0.0.1 localhost",
+  },
+  en: {
+    root: {
+      home: {
+        visitor: {
+          "welcome.txt":
+            "Welcome to LC_TERMINAL v1.0. Type 'help' to see available commands (or 'lang pt' for Portuguese).",
+          "about.md":
+            "I'm Leonardo Borges Cantelle. Computer Science student (FEMA), Systems Development Technician (SENAI - 1,200h), and IT Intern at UNESP.",
+          projects: {
+            "jarvis_log.txt":
+              "LOG #001: Voice recognition active. Integrated with ESP32-S3 and room automation.",
+            "hackpad_4x4.txt":
+              "Custom 4x4 mechanical macropad (Seeed XIAO RP2040, KiCad PCB, Fusion 360, KMK Python): https://github.com/Leonardo027/Hackpad_Hack_Club",
+            "portfolio_v1.backup": "Legacy pure-HTML portfolio backup.",
+          },
+          skills: {
+            "backend.txt": "Node.js, Express.js, Java, Python, C/C++, SQL/MySQL, REST APIs.",
+            "frontend.txt": "React.js, Next.js, TypeScript, JavaScript (ES6+), Tailwind CSS, HTML5/CSS3.",
+            "hardware.txt": "RP2040, ESP32, Arduino (C++), KiCad, Fusion 360, KMK Firmware, Soldering.",
+          },
+          secrets: {
+            "password_hint.txt":
+              "The sudo password is the name of Brazil's top technical school...",
+          },
+        },
+      },
+      etc: {
+        "config.json": "{ theme: 'neon', version: '1.1.0', locale: 'en-US', status: 'stable' }",
+        hosts: "127.0.0.1 localhost",
+      },
+      bin: {
+        sudo: "Binary file",
+        npm: "Binary file",
+        lang: "Binary file",
+      },
     },
-    bin: {
-      sudo: "Binary file",
-      npm: "Binary file",
-    },
+  },
+};
+
+const terminalText = {
+  pt: {
+    welcome: "Bem-vindo ao LC_TERMINAL. Digite 'help' para começar (ou 'lang en' para inglês).",
+    helpHeader: "Comandos disponíveis:",
+    cmdLs: "Listar conteúdo do diretório",
+    cmdCd: "Mudar de diretório",
+    cmdCat: "Ler conteúdo de um arquivo",
+    cmdLang: "Trocar idioma do site (pt | en)",
+    cmdClear: "Limpar tela do terminal",
+    cmdWeather: "Consultar clima em tempo real",
+    cmdSudo: "Executar como root",
+    cmdWhoami: "Exibir usuário atual",
+    sudoPrompt: "Digite a senha de root:",
+    sudoGranted: "ACESSO CONCEDIDO. Privilégios de root ativos (simulado).",
+    sudoSecret: "Projeto Secreto Desbloqueado: https://github.com/Leonardo027/Hackpad_Hack_Club",
+    sudoFailed: "Falha na autenticação. Incidente registrado.",
+    lsErr: "Erro: Não é possível listar o conteúdo de um arquivo.",
+    cdErr: (t: string) => `cd: ${t}: Diretório não encontrado`,
+    catUsage: "Uso: cat <arquivo>",
+    catIsDir: (t: string) => `cat: ${t}: É um diretório`,
+    catNotFound: (t: string) => `cat: ${t}: Arquivo não encontrado`,
+    langUsage: "Uso: lang <pt|en> (idioma atual: pt)",
+    langSwitched: (next: Language) =>
+      next === "en"
+        ? "Language switched to English (en-US)."
+        : "Idioma alterado para Português (pt-BR).",
+    weatherLoading: "Contatando satélites meteorológicos...",
+    weatherFail: "Falha na conexão: Satélite offline.",
+    notFound: (c: string) => `Comando não encontrado: ${c}. Digite 'help' para ajuda.`,
+    passwordLabel: "Senha: 🔑",
+  },
+  en: {
+    welcome: "Welcome to LC_TERMINAL. Type 'help' to start (or 'lang pt' for Portuguese).",
+    helpHeader: "Available commands:",
+    cmdLs: "List directory content",
+    cmdCd: "Change directory",
+    cmdCat: "Read file content",
+    cmdLang: "Switch site language (pt | en)",
+    cmdClear: "Clear terminal screen",
+    cmdWeather: "Check real-time weather",
+    cmdSudo: "Execute as root",
+    cmdWhoami: "Display current user",
+    sudoPrompt: "Enter password for root:",
+    sudoGranted: "ACCESS GRANTED. Root privileges active (simulated).",
+    sudoSecret: "Secret Project Unlocked: https://github.com/Leonardo027/Hackpad_Hack_Club",
+    sudoFailed: "Authentication failed. Incident reported.",
+    lsErr: "Error: Cannot list content of a file.",
+    cdErr: (t: string) => `cd: ${t}: No such directory`,
+    catUsage: "Usage: cat <filename>",
+    catIsDir: (t: string) => `cat: ${t}: Is a directory`,
+    catNotFound: (t: string) => `cat: ${t}: No such file`,
+    langUsage: "Usage: lang <pt|en> (current language: en)",
+    langSwitched: (next: Language) =>
+      next === "en"
+        ? "Language switched to English (en-US)."
+        : "Idioma alterado para Português (pt-BR).",
+    weatherLoading: "Contacting meteorological satellites...",
+    weatherFail: "Connection failed: Satellite offline.",
+    notFound: (c: string) => `Command not found: ${c}. Type 'help' for assistance.`,
+    passwordLabel: "Password: 🔑",
   },
 };
 
@@ -54,6 +157,9 @@ interface HistoryItem {
 }
 
 export default function Terminal() {
+  const { lang, setLang } = useLanguage();
+  const t = terminalText[lang];
+
   // --- 2. ESTADOS DO SISTEMA ---
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<HistoryItem[]>([
@@ -61,9 +167,23 @@ export default function Terminal() {
     { type: "output", content: "Mounting file system... OK" },
     {
       type: "success",
-      content: "Welcome to LC_TERMINAL. Type 'help' to start.",
+      content: terminalText.en.welcome,
     },
   ]);
+
+  // Atualiza mensagem de boas-vindas inicial quando idioma muda e nenhum comando foi digitado ainda
+  useEffect(() => {
+    setHistory((prev) => {
+      if (prev.length === 3 && prev[0].content === "LC_KERNEL INITIALIZED...") {
+        return [
+          prev[0],
+          prev[1],
+          { type: "success", content: terminalText[lang].welcome },
+        ];
+      }
+      return prev;
+    });
+  }, [lang]);
 
   // O usuário começa em: /root/home/visitor
   const [currentPath, setCurrentPath] = useState<string[]>([
@@ -71,7 +191,7 @@ export default function Terminal() {
     "home",
     "visitor",
   ]);
-  const [isSudoMode, setIsSudoMode] = useState(false); // Se true, o próximo input é a senha
+  const [isSudoMode, setIsSudoMode] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -86,12 +206,10 @@ export default function Terminal() {
   const handleFocus = () => inputRef.current?.focus();
 
   // --- 4. FUNÇÕES DO SISTEMA DE ARQUIVOS ---
-
-  // Retorna o objeto da pasta atual baseada no array currentPath
-  const getCurrentDir = () => {
-    let current = FILE_SYSTEM;
+  const getCurrentDir = (): FSNode | null => {
+    let current: FSNode = FILE_SYSTEM_BY_LANG[lang];
     for (const folder of currentPath) {
-      if (current && current[folder]) {
+      if (current && typeof current === "object" && folder in current) {
         current = current[folder];
       } else {
         return null;
@@ -100,7 +218,6 @@ export default function Terminal() {
     return current;
   };
 
-  // Formata o caminho para exibição (ex: ~/projects)
   const getDisplayPath = () => {
     const fullPath = "/" + currentPath.join("/");
     return fullPath.replace("/root/home/visitor", "~");
@@ -108,19 +225,17 @@ export default function Terminal() {
 
   // --- FUNÇÃO DE SOM ---
   const playTypingSound = () => {
-    // Som curto de "pop" (leve e rápido)
     const audio = new Audio(
       "https://codeskulptor-demos.commondatastorage.googleapis.com/pang/pop.mp3",
     );
-    audio.volume = 0.15; // Volume baixinho para não irritar
-    audio.play().catch(() => {}); // Ignora erro se o navegador bloquear
+    audio.volume = 0.15;
+    audio.play().catch(() => {});
   };
 
   // --- 5. NÚCLEO DE PROCESSAMENTO DE COMANDOS ---
   const handleCommand = async (cmd: string) => {
     if (!cmd.trim()) return;
 
-    // Adiciona o comando digitado ao histórico
     const newHistory = [
       ...history,
       { type: "input" as CommandType, content: cmd, path: getDisplayPath() },
@@ -129,64 +244,61 @@ export default function Terminal() {
     // -- LÓGICA DO SUDO (MODO SENHA) --
     if (isSudoMode) {
       if (cmd === "senai" || cmd === "SENAI" || cmd === "admin") {
-        newHistory.push({
-          type: "success",
-          content: "ACCESS GRANTED. Root privileges active (simulated).",
-        });
-        newHistory.push({
-          type: "output",
-          content:
-            "Secret Project Unlocked: https://github.com/Leonardo027/Hackpad_Hack_Club",
-        });
+        newHistory.push({ type: "success", content: t.sudoGranted });
+        newHistory.push({ type: "output", content: t.sudoSecret });
       } else {
-        newHistory.push({
-          type: "error",
-          content: "Authentication failed. Incident reported.",
-        });
+        newHistory.push({ type: "error", content: t.sudoFailed });
       }
       setHistory(newHistory);
       setIsSudoMode(false);
       return;
     }
 
-    const args = cmd.trim().split(" ");
+    const args = cmd.trim().split(/\s+/);
     const command = args[0].toLowerCase();
     const target = args[1];
 
-    // -- SWITCH DE COMANDOS --
     switch (command) {
       case "help":
         newHistory.push({
           type: "output",
           content: (
             <div className="grid grid-cols-1 gap-1 text-sm">
-              <span className="text-gray-400">Available commands:</span>
-              <div className="grid grid-cols-[100px_1fr] gap-2">
-                <span className="text-neon">ls</span>{" "}
-                <span>List directory content</span>
-                <span className="text-neon">cd [dir]</span>{" "}
-                <span>Change directory</span>
-                <span className="text-neon">cat [file]</span>{" "}
-                <span>Read file content</span>
-                <span className="text-neon">clear</span>{" "}
-                <span>Clear terminal screen</span>
-                <span className="text-neon">weather</span>{" "}
-                <span>Check real-time weather</span>
-                <span className="text-neon">sudo</span>{" "}
-                <span>Execute as root</span>
-                <span className="text-neon">whoami</span>{" "}
-                <span>Display current user</span>
+              <span className="text-gray-400">{t.helpHeader}</span>
+              <div className="grid grid-cols-[120px_1fr] gap-2">
+                <span className="text-neon">ls</span> <span>{t.cmdLs}</span>
+                <span className="text-neon">cd [dir]</span> <span>{t.cmdCd}</span>
+                <span className="text-neon">cat [file]</span> <span>{t.cmdCat}</span>
+                <span className="text-neon">lang [pt|en]</span> <span>{t.cmdLang}</span>
+                <span className="text-neon">clear</span> <span>{t.cmdClear}</span>
+                <span className="text-neon">weather</span> <span>{t.cmdWeather}</span>
+                <span className="text-neon">sudo</span> <span>{t.cmdSudo}</span>
+                <span className="text-neon">whoami</span> <span>{t.cmdWhoami}</span>
               </div>
             </div>
           ),
         });
         break;
 
+      case "lang": {
+        const nextLang = target?.toLowerCase();
+        if (nextLang === "pt" || nextLang === "en") {
+          setLang(nextLang);
+          newHistory.push({
+            type: "success",
+            content: t.langSwitched(nextLang),
+          });
+        } else {
+          newHistory.push({ type: "error", content: t.langUsage });
+        }
+        break;
+      }
+
       case "clear":
         setHistory([]);
-        return; // Retorna cedo para não adicionar o comando clear ao histórico vazio
+        return;
 
-      case "ls":
+      case "ls": {
         const dirContent = getCurrentDir();
         if (dirContent && typeof dirContent === "object") {
           const items = Object.keys(dirContent).map((key) => {
@@ -206,81 +318,66 @@ export default function Terminal() {
             content: <div className="flex flex-wrap">{items}</div>,
           });
         } else {
-          newHistory.push({
-            type: "error",
-            content: "Error: Cannot list content of a file.",
-          });
+          newHistory.push({ type: "error", content: t.lsErr });
         }
         break;
+      }
 
-      case "cd":
-        if (!target) {
-          setCurrentPath(["root", "home", "visitor"]); // Volta para home
+      case "cd": {
+        if (!target || target === "~") {
+          setCurrentPath(["root", "home", "visitor"]);
         } else if (target === "..") {
           if (currentPath.length > 1) {
             setCurrentPath((prev) => prev.slice(0, -1));
           }
-        } else if (target === "~") {
-          setCurrentPath(["root", "home", "visitor"]);
         } else {
           const currentDir = getCurrentDir();
           if (
             currentDir &&
-            currentDir[target] &&
+            typeof currentDir === "object" &&
+            target in currentDir &&
             typeof currentDir[target] === "object"
           ) {
             setCurrentPath((prev) => [...prev, target]);
           } else {
-            newHistory.push({
-              type: "error",
-              content: `cd: ${target}: No such directory`,
-            });
+            newHistory.push({ type: "error", content: t.cdErr(target) });
           }
         }
         break;
+      }
 
-      case "cat":
+      case "cat": {
         if (!target) {
-          newHistory.push({ type: "error", content: "Usage: cat <filename>" });
+          newHistory.push({ type: "error", content: t.catUsage });
         } else {
           const currentDir = getCurrentDir();
-          if (currentDir && currentDir[target]) {
-            if (typeof currentDir[target] === "string") {
-              newHistory.push({ type: "output", content: currentDir[target] });
+          if (currentDir && typeof currentDir === "object" && target in currentDir) {
+            const node = currentDir[target];
+            if (typeof node === "string") {
+              newHistory.push({ type: "output", content: node });
             } else {
-              newHistory.push({
-                type: "error",
-                content: `cat: ${target}: Is a directory`,
-              });
+              newHistory.push({ type: "error", content: t.catIsDir(target) });
             }
           } else {
-            newHistory.push({
-              type: "error",
-              content: `cat: ${target}: No such file`,
-            });
+            newHistory.push({ type: "error", content: t.catNotFound(target) });
           }
         }
         break;
+      }
 
       case "whoami":
         newHistory.push({ type: "output", content: "visitor" });
         break;
 
       case "sudo":
-        newHistory.push({
-          type: "output",
-          content: "Enter password for root:",
-        });
+        newHistory.push({ type: "output", content: t.sudoPrompt });
         setIsSudoMode(true);
         setHistory(newHistory);
-        return; // Retorna para não resetar o input imediatamente da forma padrão
+        return;
 
       case "weather":
-        newHistory.push({
-          type: "output",
-          content: "Contacting meteorological satellites...",
-        });
-        setHistory(newHistory); // Atualiza para mostrar msg de carregamento
+        newHistory.push({ type: "output", content: t.weatherLoading });
+        setHistory(newHistory);
 
         try {
           const res = await fetch("https://wttr.in/Assis?format=%C+%t+%w");
@@ -292,19 +389,16 @@ export default function Terminal() {
               content: `LOCATION: ASSIS, SP [BRAZIL]\nSTATUS: ${data}`,
             },
           ]);
-        } catch (error) {
+        } catch {
           setHistory((prev) => [
             ...prev,
-            { type: "error", content: "Connection failed: Satellite offline." },
+            { type: "error", content: t.weatherFail },
           ]);
         }
         return;
 
       default:
-        newHistory.push({
-          type: "error",
-          content: `Command not found: ${command}. Type 'help' for assistance.`,
-        });
+        newHistory.push({ type: "error", content: t.notFound(command) });
     }
 
     setHistory(newHistory);
@@ -380,7 +474,7 @@ export default function Terminal() {
                 </span>
               </>
             ) : (
-              <span className="text-white font-bold">Password: 🔑</span>
+              <span className="text-white font-bold">{t.passwordLabel}</span>
             )}
 
             <input
